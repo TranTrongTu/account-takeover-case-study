@@ -1,6 +1,6 @@
 """Find values in transactions.csv that cannot be real.
 
-An invalid value means the record is broken. It is not, by itself, proof of fraud.
+An invalid value means the record is broken.
 
 Run from the repository folder:  python part1/checks.py
 """
