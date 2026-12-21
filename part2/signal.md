@@ -23,3 +23,9 @@ A family may share one phone or computer, colleagues may share a work computer, 
 ## How a fraud ring would adapt
 
 The ring would use a new or faked device ID for each victim, and the signal would then find nothing. Thao's account already shows several devices that appear only once. I would not rely on this signal alone: IP ranges, repeated positions and travel speed should be checked too. Device IDs can also change for innocent reasons, since modern phones often randomise their network (MAC) address, so it matters how the company builds the ID.
+
+## A weakness and two possible fixes
+
+Once two customers share a device, every later payment from it is flagged, including the real owner's. If a thief uses Ann's phone once to pay from Bob's account, Ann's own later payments are flagged from then on. A family sharing a tablet would raise flags all the time and could use up the 300 reviews.
+
+Two fixes are possible: look back only over a limited period, such as 30 days, or stop flagging a customer on a device after an analyst has cleared it. The code does neither yet.
