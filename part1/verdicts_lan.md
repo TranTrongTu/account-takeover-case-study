@@ -7,9 +7,9 @@ Lan lives in Hanoi, uses device `D8:BB:2C:71:0E:5A` and disputed only transactio
 | # | Amount (VND) | Verdict | Confidence | Main evidence |
 |---|---|---|---|---|
 | 16 | 85,000 | Legit | High | Usual device, position in Hanoi, small amount |
-| 17 | 10,000 | Fraud | Medium to high | Device `A8:20:66:58:8D:41`, also on Thao's account; 13,345 km from row 16 |
-| 18 | 10,000 | Fraud | Medium to high | Same device, 2 minutes after row 17 |
-| 19 | 20,000 | Fraud | Medium to high | Same device, last tiny payment before the large one |
+| 17 | 10,000 | Fraud | Medium | Device `A8:20:66:58:8D:41`, also on Thao's account; 13,345 km from row 16 |
+| 18 | 10,000 | Fraud | Medium | Same device, 2 minutes after row 17 |
+| 19 | 20,000 | Fraud | Medium | Same device, last tiny payment before the large one |
 | 20 | 4,800,000 | Fraud | High | Disputed; same device and position; 56 times the amount of row 16 |
 | 21 | 55,000 | Legit | High | Usual device, same position as row 16 (0 km) |
 
@@ -24,6 +24,8 @@ Lan lives in Hanoi, uses device `D8:BB:2C:71:0E:5A` and disputed only transactio
 **Give distances as numbers.** I write "13,345 km from row 16", not "very far".
 
 **Count new devices after removing the known fraud device.** Lan then has no new device at all: every other transaction uses the usual one.
+
+**Rows 17 to 19 are only Medium confidence** because the amounts are small.
 
 **Rows 17 to 19 were not disputed.** Tiny amounts are easy to miss, and three of them right before a large payment fit card testing (checking that an account works before spending more).
 
