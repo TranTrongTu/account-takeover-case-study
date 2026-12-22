@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "part1"))
 
 from checks import is_device_id, load
-from travel import parse_time
+from travel import sort_time
 
 
 def shared_device_flags(rows: list[dict[str, str]]) -> list[tuple[str, str]]:
@@ -20,7 +20,8 @@ def shared_device_flags(rows: list[dict[str, str]]) -> list[tuple[str, str]]:
 
     Each payment is compared only with payments before it in time, because a
     real system cannot know the future. So the first customer seen on a device
-    is not flagged.
+    is not flagged. A payment with an impossible time is checked last, so it can
+    still be flagged and reach an analyst.
 
     Args:
         rows: one dictionary per transaction, keyed by column title.
@@ -32,7 +33,7 @@ def shared_device_flags(rows: list[dict[str, str]]) -> list[tuple[str, str]]:
     users: dict[str, set[str]] = {}  # device -> customers who have used it so far
     flags: list[tuple[str, str]] = []
 
-    for row in sorted(rows, key=lambda r: parse_time(r["Time (GMT+7)"])):
+    for row in sorted(rows, key=lambda r: sort_time(r["Time (GMT+7)"])):
         if not is_device_id(row["Device ID"]):  # a broken ID links nobody
             continue
         device: str = row["Device ID"].upper()  # aa:bb and AA:BB are the same device

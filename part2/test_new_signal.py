@@ -1,4 +1,4 @@
-"""Test for the shared device signal in new_signal.py.
+"""Tests for the shared device signal in new_signal.py.
 
 Run from the repository folder:  python part2/test_new_signal.py
 """
@@ -13,7 +13,7 @@ def payment(number: str, customer: str, time: str, device: str) -> dict[str, str
 
 
 class SharedDeviceTest(unittest.TestCase):
-    """One story: two customers, one device."""
+    """Two customers, one device."""
 
     def test_only_the_later_customer_is_flagged(self) -> None:
         """Ann uses the device twice, then Bob uses it. Only Bob's payment is flagged."""
@@ -24,6 +24,14 @@ class SharedDeviceTest(unittest.TestCase):
             payment("2", "Ann", "2020-09-02 10:00", "AA:BB:CC:11:22:33"),
         ]
         self.assertEqual(shared_device_flags(rows), [("3", "Ann")])
+
+    def test_impossible_time_is_still_checked(self) -> None:
+        """Bob's payment has a date that does not exist. It must not crash, and is flagged."""
+        rows: list[dict[str, str]] = [
+            payment("2", "Bob", "2020-09-31 10:00", "AA:BB:CC:11:22:33"),  # September has 30 days
+            payment("1", "Ann", "2020-09-01 10:00", "AA:BB:CC:11:22:33"),
+        ]
+        self.assertEqual(shared_device_flags(rows), [("2", "Ann")])
 
 
 if __name__ == "__main__":
