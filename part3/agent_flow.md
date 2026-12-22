@@ -104,12 +104,12 @@ Solid lines are strong links and dotted lines are weak ones. Asked about Lan's #
 
 ## The five tools
 
-| Tool | Input | Returns | Existing code |
-|---|---|---|---|
-| `get_case_data` | transaction number | the transaction, the customer profile, their history | `load()` in `part1/checks.py` |
-| `check_data_quality` | a transaction | every impossible value and why | `find_problems()` in `part1/checks.py` |
-| `travel_check` | two transactions | distance in km, hours between them, km/h, too fast or not | `distance_km()` in `part1/travel.py` |
-| `compare_with_usual` | a transaction | whether the device is the usual one, distance from home | not written yet |
-| `graph_neighbourhood` | a device, IP or position, a time window | connected customers and transactions, and the strength of each link | extends `part1/shared_devices.sql` and `part2/new_signal.py` |
+| Tool | Input | Returns |
+|---|---|---|
+| `get_case_data` | transaction number | the transaction, the customer profile (including known disputes), the customer's other transactions |
+| `check_data_quality` | a transaction | every impossible value and why |
+| `travel_check` | two transactions | distance in km, hours between them, km/h, too fast or not |
+| `compare_with_usual` | a transaction | whether the device is the usual one, distance from home, local time, usual hours |
+| `graph_neighbourhood` | a device, IP or position, a time window | connected customers and transactions, and the strength of each link |
 
-Question 3 explains which mistake in the original summary each tool would have prevented.
+Question 3 (`tools.md`) explains which mistake in the original summary each tool would have prevented.
