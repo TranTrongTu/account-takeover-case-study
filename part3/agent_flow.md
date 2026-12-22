@@ -23,7 +23,7 @@ flowchart TD
     CHECK -->|"yes"| DECIDE["decide (code, not the model)<br/>fraud / legit / needs_human<br/>and confidence from fixed rules"]
     DECIDE --> ROUTE{"verdict fraud or legit,<br/>confidence at least 75%?"}
     ROUTE -->|"yes"| ANALYST(["analyst reads the summary,<br/>decides and acts"])
-    ROUTE -->|"no, or needs_human"| HUMAN["human_review<br/>analyst investigates fully"]
+    ROUTE -->|"no, or needs_human"| HUMAN["human_review<br/>analyst gets the evidence and<br/>the reason for the hand-off,<br/>then investigates"]
     ANALYST --> FEEDBACK[("feedback_store<br/>final decision kept<br/>to measure and improve")]
     HUMAN --> FEEDBACK
 ```
@@ -67,6 +67,10 @@ I wrote these rules after judging the Part 1 transactions, so it proves little t
 - The grounding check fails twice.
 - A tool fails twice, or the step limit is reached.
 - The verdict is needs_human.
+
+The analyst does not start from zero. The agent hands over everything it collected and the reason it stopped. If a key value is broken, that is the loaded case and the broken value, because the three checks have not run yet. If the grounding check failed twice, it is the tool results, with the unsupported sentences of the draft clearly marked. If confidence is low or the verdict is needs_human, it is the clues for and against, side by side. If a tool failed or the step limit was reached, it is what was collected and which check is missing.
+
+In these unclear cases the analyst sees the evidence before the agent's opinion. Someone who first reads "probably fraud" may simply agree with it.
 
 Even in a clear case the agent does not act. The analyst reads the recommendation and decides.
 
