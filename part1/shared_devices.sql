@@ -9,6 +9,7 @@ SELECT
     GROUP_CONCAT(DISTINCT Customer)  AS names,
     GROUP_CONCAT("#")                AS transactions   -- row numbers to look at
 FROM transactions
+WHERE "Device ID" <> ''              -- two empty IDs are not the same device
 GROUP BY UPPER("Device ID")          -- one result line per device
 HAVING COUNT(DISTINCT Customer) > 1  -- keep only shared devices
 ORDER BY customers DESC, device;
