@@ -20,7 +20,7 @@ flowchart TD
     DRAFT --> CHECK{"ground_check<br/>is every claim backed<br/>by a tool output?"}
     CHECK -->|"no, tries left"| DRAFT
     CHECK -->|"no, after 2 tries"| HUMAN
-    CHECK -->|"yes"| DECIDE["decide<br/>fraud / legit / needs_human<br/>and confidence"]
+    CHECK -->|"yes"| DECIDE["decide (code, not the model)<br/>fraud / legit / needs_human<br/>and confidence from fixed rules"]
     DECIDE --> ROUTE{"verdict fraud or legit,<br/>confidence at least 75%?"}
     ROUTE -->|"yes"| ANALYST(["analyst reads the summary,<br/>decides and acts"])
     ROUTE -->|"no, or needs_human"| HUMAN["human_review<br/>analyst investigates fully"]
@@ -37,11 +37,28 @@ If a tool fails twice or the agent reaches its step limit, at any step, the case
 3. Three checks then run **in parallel**, because none needs another's result. **travel_check** measures distance and speed from the nearest transaction already judged legit, not from the previous one, since a fraud row can make a real payment look too fast. **compare_with_usual** compares the device and position with the customer's usual ones. **graph_neighbourhood** asks the entity graph below who else is connected to this device, IP address or position. Each clue is stored as a claim, the tool that produced it and the value it returned.
 4. **draft** first looks for innocent reasons in the customer profile, such as work travel or a company VPN, then writes the summary. The model does no arithmetic and states no fact that a tool did not return.
 5. **ground_check** matches each sentence of the draft to a stored tool result. Unsupported sentences send the draft back to be rewritten, at most twice; after that, a human takes over.
-6. **decide** gives a verdict of fraud, legit or needs_human, with a confidence on the same scale as my Part 1 verdicts.
+6. **decide** gives a verdict of fraud, legit or needs_human, with a confidence on the same scale as my Part 1 verdicts. Code applies the fixed rules below to the stored clues; the model only explains the result.
 7. A clear case, with a verdict of fraud or legit and confidence of at least 75%, goes to an analyst as a summary with a recommended action. Anything else, including every needs_human verdict, goes to an analyst for a full investigation. Either way, only the analyst acts: blocking a device, freezing a card, closing an account or contacting the customer.
 8. **feedback_store** keeps the analyst's final decision. Comparing it with the agent's verdict measures how often the agent is right, and the confirmed cases can also be used to tune the detection rules.
 
 A tool that fails is retried twice, and the agent has a fixed maximum number of steps. Reaching either limit sends the case to a human instead of letting the agent guess.
+
+## How the confidence is set
+
+In my first version the model chose the confidence itself. Nothing stopped it from writing 98% without a reason, which is the mistake I rejected in question 1. Now code chooses the band, for the same reason that code does the distance and time maths.
+
+| Clues | Confidence | Example from Part 1 | Next step |
+|---|---|---|---|
+| At least two independent clues agree, at least one is strong, and nothing speaks against them | 90 to 95% | Lan's #20 | Summary to analyst |
+| One strong clue or several weaker ones, with some doubt left | 75 to 85% | Lan's #17 to #19, which Lan did not dispute | Summary to analyst |
+| More clues on one side, but one clearly points the other way | 60 to 70% | Minh's #15: usual device, at home, but an unusual IP | Full human review |
+| The clues conflict | 50 to 55% | Thao's #9: at home, but a new device and a large amount | Full human review |
+
+Each tool returns the strength of its clue. A device shared with another customer, a position shared with another customer, and a trip too fast from a trusted payment are strong signs of fraud. The customer's usual device is a strong sign of a genuine payment. An unknown device, a long distance from home and a shared IP address are weaker.
+
+Clues count as independent only if they come from different sources. "Far from home" and "travelled too fast" both come from the same GPS position, so together they count as one. Otherwise a single faked position could look like two pieces of evidence.
+
+I wrote these rules after judging the Part 1 transactions, so it proves little that they fit those verdicts. The confidence is still a judgement, not a measured probability. Once feedback_store holds enough final decisions, it can be tested: about 90% of the cases marked 90% should turn out to be right.
 
 ## When the agent hands the case to a human
 
