@@ -17,7 +17,7 @@ flowchart TD
     end
 
     TRAVEL & USUAL & GRAPH --> DRAFT["draft<br/>look for innocent reasons;<br/>give own view of the verdict;<br/>every claim cites a tool result"]
-    DRAFT --> CHECK{"ground_check<br/>is every claim backed by a<br/>tool output, and no strong<br/>clue left out?"}
+    DRAFT --> CHECK{"ground_check<br/>is every claim backed by a<br/>tool output, and no<br/>clue left out?"}
     CHECK -->|"no, tries left"| DRAFT
     CHECK -->|"no, after 2 tries"| HUMAN
     CHECK -->|"yes"| DECIDE["decide (code, not the model)<br/>fraud / legit / needs_human<br/>and confidence from fixed rules"]
@@ -36,7 +36,7 @@ If a tool fails twice or the agent reaches its step limit, at any step, the case
 2. **load_and_check** fetches the disputed transaction, the customer's profile and their history, then finds impossible values, such as a latitude of -92. These become missing evidence, never fraud signals. If a value the decision depends on is broken, the case goes to a human.
 3. Three checks then run **in parallel**, because none needs another's result. **travel_check** measures distance and speed from the nearest transaction already judged legit, not from the previous one, since a fraud row can make a real payment look too fast. **compare_with_usual** compares the device and position with the customer's usual ones. **graph_neighbourhood** asks the entity graph below who else is connected to this device, IP address or position. Each clue is stored as a claim, the tool that produced it and the value it returned.
 4. **draft** first looks for innocent reasons in the customer profile, such as work travel or a company VPN, then writes the summary with its own view of the verdict, before it sees the verdict from the code. The model does no arithmetic and states no fact that a tool did not return.
-5. **ground_check** matches each sentence of the draft to a stored tool result. Unsupported sentences, or a strong clue that the draft leaves out, send it back to be rewritten, at most twice; after that, a human takes over.
+5. **ground_check** matches each sentence of the draft to a stored tool result. Unsupported sentences, or any clue from the tools that the draft leaves out, send it back to be rewritten, at most twice; after that, a human takes over.
 6. **decide** gives a verdict of fraud, legit or needs_human, with a confidence on the same scale as my Part 1 verdicts. Code applies the fixed rules below to the stored clues. The model cannot change this verdict, but it can disagree with it.
 7. A clear case, where the code and the model agree on fraud or legit and confidence is at least 75%, goes to an analyst as a summary with a recommended action. Anything else, including every needs_human verdict and every disagreement, goes to an analyst for a full investigation. Either way, only the analyst acts: blocking a device, freezing a card, closing an account or contacting the customer.
 8. **feedback_store** keeps the analyst's final decision. Comparing it with the agent's verdict measures how often the agent is right, and the confirmed cases can also be used to tune the detection rules.
