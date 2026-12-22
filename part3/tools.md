@@ -17,7 +17,7 @@ Tools give the agent correct facts, but they do not control what the agent does 
 | What can still go wrong | Example from the case | What catches it |
 |---|---|---|
 | The agent invents something no tool covers | "A known VPN address": no tool returns whether an IP is a VPN | The grounding check |
-| It leaves out something a tool returned | The three tiny payments #17 to #19 are in Lan's history, but the summary never mentions them | Code compares the list of strong clues with the draft and sends it back if one is missing |
+| It leaves out something a tool returned | The device is shared with Thao's account, but the summary never says so | Code compares the list of clues with the draft and sends it back if one is missing |
 | It draws a wrong conclusion from a correct number | "#20 to #21 is too fast, so #21 is fraud", although #21 is Lan's genuine payment | A trusted row, the fixed rules, then the analyst |
 | It recommends a harmful action | Closing the victim's account | Only a person can act |
 | The data itself is false | A fraudster fakes the GPS position or the device ID | Nothing catches this for certain |
