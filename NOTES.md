@@ -44,3 +44,22 @@ Code now sets the confidence from fixed rules that anyone can read, and the mode
 The diagram looked as if the human reviewer started from zero. That wastes the work the agent has already done. I said the analyst should start from what the agent found, to save time.
 
 The agent now hands over its evidence and the reason it stopped. The analyst sees the evidence before the agent's opinion, so that the opinion does not influence them too early.
+
+### The model may disagree with the rules
+
+The assistant suggested sending a draft back whenever it disagreed with the verdict from the code. I objected. The model would simply learn to follow the fixed rules, and fraudsters who know the rules would pass more easily.
+
+Now only a wrong fact sends the draft back. If the model reads the same facts but reaches another verdict, the case goes to a human with both opinions. The disagreement is useful, because it may show something the rules missed.
+
+### "Too fast" does not say which payment is fraud
+
+In Part 1 I noticed that comparing Thao's #9 with the row before it was unfair, because #8 is fraud. The same problem came back in the agent design: a trip that is too fast shows that one person did not make both payments, but not which one is the fraud.
+
+`travel_check` therefore also says which row is trusted. A row counts as trusted if it used the customer's usual device near home.
+
+### Every clue has to appear, not only the strong ones
+
+I found a conflict in the grounding check. It required only the strong clues, while the confidence rules also counted the weak ones. A weak clue could change the result without the analyst ever reading about it. Minh's #15 is an example: his unusual IP address is a weak clue, but it is the reason the case goes to a human.
+
+The draft now has to mention every clue. I also asked how the code can know that a clue is missing. Each clue gets an ID, and the code looks for IDs that no sentence cites.
+
