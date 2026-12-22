@@ -114,9 +114,10 @@ def find_problems(rows: list[dict[str, str]]) -> list[tuple[str, str, str]]:
 
 def load(path: Path = DATA) -> list[dict[str, str]]:
     """Read the CSV file into a list of rows. Every value stays a string."""
-    # utf-8 is given explicitly because Windows may use another encoding.
-    with open(path, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+    # The encoding is given explicitly because Windows may use another one.
+    # utf-8-sig also ignores the hidden mark that Excel puts at the start of a file.
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f, restval=""))  # a missing column becomes an empty value
 
 
 def main() -> None:
