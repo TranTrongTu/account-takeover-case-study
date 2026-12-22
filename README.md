@@ -13,7 +13,8 @@ You need Python 3 and nothing else: the code uses only the standard library, inc
 | `python part1/shared_devices.py` | Runs the SQL query in `part1/shared_devices.sql` and lists devices used by more than one customer |
 | `python part2/new_signal.py` | Flags payments made with a device that another customer used earlier |
 | `python part1/test_checks.py` | Runs the tests of the data-quality checks |
-| `python part2/test_new_signal.py` | Runs the test of the new signal |
+| `python part1/test_travel.py` | Tests that an impossible date does not break the travel table |
+| `python part2/test_new_signal.py` | Runs the tests of the new signal |
 
 Part 3 is a design, so it has no code to run.
 

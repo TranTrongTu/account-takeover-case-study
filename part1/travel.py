@@ -8,7 +8,7 @@ Run from the repository folder:  python part1/travel.py
 import math
 from datetime import datetime
 
-from checks import is_latitude, is_longitude, load
+from checks import is_latitude, is_longitude, is_time, load
 
 EARTH_RADIUS_KM: float = 6371.0  # average radius of the Earth
 # Assumption: a trip faster than 900 km/h on average is not realistic.
@@ -38,6 +38,11 @@ def parse_time(text: str) -> datetime:
     return datetime.strptime(text, "%Y-%m-%d %H:%M")
 
 
+def sort_time(text: str) -> datetime:
+    """Return the time to sort by. An impossible time goes last: its real place is unknown."""
+    return parse_time(text) if is_time(text) else datetime.max
+
+
 def has_valid_position(row: dict[str, str]) -> bool:
     """True if both latitude and longitude are possible values."""
     return is_latitude(row["Latitude"]) and is_longitude(row["Longitude"])
@@ -47,7 +52,7 @@ def travel_table(rows: list[dict[str, str]]) -> list[dict[str, object]]:
     """Compare each transaction with the customer's previous one.
 
     The previous one is the customer's latest earlier transaction with a valid
-    position. A transaction with an impossible position gets no distance.
+    position and time. A transaction where one of these is impossible gets no distance.
 
     Returns:
         One dictionary per transaction, ordered by customer and then by time, with
@@ -55,8 +60,8 @@ def travel_table(rows: list[dict[str, str]]) -> list[dict[str, object]]:
         km, hours, kmh, too_fast (True if faster than PLANE_KMH) and first
         (True for the customer's earliest transaction).
     """
-    ordered = sorted(rows, key=lambda r: (r["Customer"], parse_time(r["Time (GMT+7)"])))
-    last_valid: dict[str, dict[str, str]] = {}  # customer -> latest row with a valid position
+    ordered = sorted(rows, key=lambda r: (r["Customer"], sort_time(r["Time (GMT+7)"])))
+    last_valid: dict[str, dict[str, str]] = {}  # customer -> latest row we can measure from
     table: list[dict[str, object]] = []
     seen: set[str] = set()  # customers met so far
 
@@ -68,9 +73,10 @@ def travel_table(rows: list[dict[str, str]]) -> list[dict[str, object]]:
             "first": customer not in seen,  # True for the customer's earliest transaction
         }
         seen.add(customer)
-        previous = last_valid.get(customer) # customer's last row with a real position
+        previous = last_valid.get(customer) # customer's last row with a real position and time
+        usable: bool = has_valid_position(row) and is_time(row["Time (GMT+7)"])
 
-        if has_valid_position(row) and previous is not None: # (A) can we measure?
+        if usable and previous is not None: # (A) can we measure?
             km: float = distance_km(float(previous["Latitude"]), float(previous["Longitude"]),
                                     float(row["Latitude"]), float(row["Longitude"]))
             hours: float = (parse_time(row["Time (GMT+7)"]) - parse_time(previous["Time (GMT+7)"])).total_seconds() / 3600
@@ -78,7 +84,7 @@ def travel_table(rows: list[dict[str, str]]) -> list[dict[str, object]]:
             kmh: float = km / hours if hours > 0 else (math.inf if km > 0 else 0.0)
             result.update({"from": previous["#"], "km": km, "hours": hours, "kmh": kmh, "too_fast": kmh > PLANE_KMH})
 
-        if has_valid_position(row): # (B) should this row be remembered?
+        if usable: # (B) should this row be remembered?
             last_valid[customer] = row
         table.append(result) # (C) every row is still listed
     return table
@@ -92,8 +98,11 @@ def main() -> None:
             current = str(r["customer"])
             print(f"\n{current}\n  #   time              from        km     hours      km/h")
         if r["km"] is None:
-            # Either the customer's first transaction, or its position is impossible.
-            reason: str = "first transaction" if r["first"] else "impossible position, skipped"
+            # The time is impossible, it is the customer's first transaction, or the position is impossible.
+            if not is_time(str(r["time"])):
+                reason: str = "impossible time, skipped"
+            else:
+                reason = "first transaction" if r["first"] else "impossible position, skipped"
             print(f"  {r['#']:<3} {r['time']}   ({reason})")
         else:
             flag: str = "  TOO FAST" if r["too_fast"] else ""
