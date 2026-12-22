@@ -47,7 +47,7 @@ The agent now hands over its evidence and the reason it stopped. The analyst see
 
 ### The model may disagree with the rules
 
-The assistant suggested sending a draft back whenever it disagreed with the verdict from the code. I objected. The model would simply learn to follow the fixed rules, and fraudsters who know the rules would pass more easily.
+The assistant suggested sending a draft back whenever it disagreed with the verdict from the code. I objected. Forcing the model to agree would make its own view useless, and fraudsters who know the rules would pass more easily.
 
 Now only a wrong fact sends the draft back. If the model reads the same facts but reaches another verdict, the case goes to a human with both opinions. The disagreement is useful, because it may show something the rules missed.
 
